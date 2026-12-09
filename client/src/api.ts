@@ -6,8 +6,9 @@ export interface Session {
     token: string;
     userId: string;
     userName: string;
-    isAdmin: boolean;
 }
+
+export const ADMIN_URL: string = import.meta.env.VITE_ADMIN_URL ?? '/web/';
 
 export interface Item {
     Id: string;
@@ -83,21 +84,31 @@ async function call<T>(path: string, init: RequestInit = {}, token?: string): Pr
     return reponse.status === 204 ? (undefined as T) : reponse.json();
 }
 
+export class AdminAccountError extends Error {}
+
+// KrikStream sert aux spectateurs. Un compte administrateur se connecte à l'administration,
+// pas ici : sa session est fermée aussitôt sur le serveur.
 export async function login(username: string, password: string): Promise<Session> {
     const res = await call<AuthResult>('/Users/AuthenticateByName', {
         method: 'POST',
         body: JSON.stringify({ Username: username, Pw: password })
     });
-    return {
-        token: res.AccessToken,
-        userId: res.User.Id,
-        userName: res.User.Name,
-        isAdmin: Boolean(res.User.Policy?.IsAdministrator)
-    };
+    const session = { token: res.AccessToken, userId: res.User.Id, userName: res.User.Name };
+    if (res.User.Policy?.IsAdministrator) {
+        await logout(session).catch(() => undefined);
+        throw new AdminAccountError();
+    }
+    return session;
 }
 
 export function logout(session: Session): Promise<void> {
     return call<void>('/Sessions/Logout', { method: 'POST' }, session.token);
+}
+
+// Vérifie à chaque ouverture qu'une session gardée n'appartient pas (ou plus) à un administrateur.
+export async function isAdminSession(session: Session): Promise<boolean> {
+    const moi = await call<AuthResult['User']>('/Users/Me', {}, session.token);
+    return Boolean(moi.Policy?.IsAdministrator);
 }
 
 const CHAMPS = 'Overview,PrimaryImageAspectRatio,ProductionYear';

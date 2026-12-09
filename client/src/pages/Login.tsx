@@ -1,12 +1,20 @@
-import { useState, type FormEvent } from 'react';
-import { ApiError, login, type Session } from '../api';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { ADMIN_URL, AdminAccountError, ApiError, login, type Session } from '../api';
 import logo from '../assets/logo.svg';
 
 interface Props {
     onConnected: (session: Session, durable: boolean) => void;
 }
 
-function messageErreur(err: unknown): string {
+function messageErreur(err: unknown): ReactNode {
+    if (err instanceof AdminAccountError) {
+        return (
+            <>
+                Ce compte est un compte d'administration. Connecte-toi avec un compte spectateur, ou va sur{' '}
+                <a href={ADMIN_URL}>l'administration</a>.
+            </>
+        );
+    }
     if (err instanceof ApiError) {
         if (err.status === 401) return "Nom d'utilisateur ou mot de passe incorrect.";
         if (err.status === 0) return err.message;
@@ -20,7 +28,7 @@ export default function Login({ onConnected }: Props) {
     const [motDePasse, setMotDePasse] = useState('');
     const [durable, setDurable] = useState(true);
     const [envoi, setEnvoi] = useState(false);
-    const [erreur, setErreur] = useState<string | null>(null);
+    const [erreur, setErreur] = useState<ReactNode>(null);
 
     async function soumettre(e: FormEvent) {
         e.preventDefault();

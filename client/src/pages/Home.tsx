@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError, backdropOf, latest, libraries, logout, resume, type Item, type Session } from '../api';
+import { ApiError, backdropOf, isAdminSession, latest, libraries, logout, resume, type Item, type Session } from '../api';
 import { duree, pourcentageVu, sousTitre, titre } from '../format';
 import { Affiche, Vignette } from '../components/Cards';
 import logo from '../assets/logo.svg';
@@ -14,9 +14,6 @@ interface Rayon {
     items: Item[];
 }
 
-// L'administration reste dans l'ancienne interface du serveur, à une adresse à part.
-const ADMIN = import.meta.env.VITE_ADMIN_URL ?? '/web/';
-
 // Bibliothèques qui ont des « derniers ajouts » à montrer sur l'accueil.
 const AVEC_AJOUTS = new Set(['movies', 'tvshows', 'music', 'homevideos', 'musicvideos']);
 
@@ -28,6 +25,11 @@ export default function Home({ session, onSessionEnded }: Props) {
     const charger = useCallback(async () => {
         setEtat({ phase: 'chargement' });
         try {
+            if (await isAdminSession(session)) {
+                await logout(session).catch(() => undefined);
+                onSessionEnded();
+                return;
+            }
             const [biblis, reprise] = await Promise.all([libraries(session), resume(session)]);
             const utiles = biblis.filter(b => AVEC_AJOUTS.has(b.CollectionType ?? ''));
             const rayons = await Promise.all(
@@ -58,7 +60,6 @@ export default function Home({ session, onSessionEnded }: Props) {
             <header className="entete">
                 <img src={logo} alt="KrikStream" className="entete-logo" />
                 <nav className="entete-compte" aria-label="Compte">
-                    {session.isAdmin && <a href={`${ADMIN}#/dashboard`}>Administration</a>}
                     <span className="entete-nom">{session.userName}</span>
                     <button type="button" className="bouton-discret" onClick={deconnecter}>
                         Se déconnecter
@@ -78,13 +79,13 @@ export default function Home({ session, onSessionEnded }: Props) {
                     </div>
                 )}
 
-                {etat.phase === 'pret' && <Contenu session={session} reprise={etat.reprise} rayons={etat.rayons} />}
+                {etat.phase === 'pret' && <Contenu reprise={etat.reprise} rayons={etat.rayons} />}
             </main>
         </div>
     );
 }
 
-function Contenu({ session, reprise, rayons }: { session: Session; reprise: Item[]; rayons: Rayon[] }) {
+function Contenu({ reprise, rayons }: { reprise: Item[]; rayons: Rayon[] }) {
     const remplis = rayons.filter(r => r.items.length);
 
     if (!reprise.length && !remplis.length) {
@@ -92,16 +93,9 @@ function Contenu({ session, reprise, rayons }: { session: Session; reprise: Item
             <div className="vide">
                 <h1>Rien à regarder pour l'instant</h1>
                 <p>
-                    Aucune bibliothèque ne contient de vidéo ou de musique.
-                    {session.isAdmin
-                        ? " Ajoute un dossier de médias depuis l'administration, l'analyse démarre aussitôt."
-                        : " L'administrateur du serveur doit d'abord ajouter des médias."}
+                    Ton compte n'a accès à aucune bibliothèque qui contient des vidéos ou de la musique. L'administrateur du
+                    serveur doit ajouter des médias ou t'en ouvrir l'accès.
                 </p>
-                {session.isAdmin && (
-                    <a className="bouton-principal" href={`${ADMIN}#/dashboard/libraries`}>
-                        Ajouter une bibliothèque
-                    </a>
-                )}
             </div>
         );
     }
