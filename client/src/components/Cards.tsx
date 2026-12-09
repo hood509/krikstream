@@ -1,5 +1,6 @@
 import { backdropOf, posterOf, type Item } from '../api';
 import { pourcentageVu, sousTitre, titre } from '../format';
+import { lien } from '../route';
 
 // Teintes des affiches de secours, quand le serveur n'a pas encore d'image.
 const TEINTES = ['#3d1f1b', '#5c4319', '#2b3038', '#3a3b20', '#4a3326', '#1f3533'];
@@ -23,27 +24,27 @@ function Progression({ item }: { item: Item }) {
 export function Affiche({ item, carree = false }: { item: Item; carree?: boolean }) {
     const src = posterOf(item, 320);
     return (
-        <article className="affiche">
+        <a className="affiche" href={lien.titre(item.Id)}>
             <div className={carree ? 'affiche-image carree' : 'affiche-image'} style={{ background: teinte(item.Id) }}>
                 {src ? <img src={src} alt="" loading="lazy" /> : <span className="affiche-titre">{titre(item)}</span>}
                 <Progression item={item} />
             </div>
             <h3>{titre(item)}</h3>
             <p>{sousTitre(item)}</p>
-        </article>
+        </a>
     );
 }
 
 export function Vignette({ item }: { item: Item }) {
     const src = backdropOf(item, 480) ?? posterOf(item, 480);
     return (
-        <article className="vignette">
+        <a className="vignette" href={lien.lecture(item.Id)}>
             <div className="vignette-image" style={{ background: teinte(item.Id) }}>
                 {src && <img src={src} alt="" loading="lazy" />}
                 <Progression item={item} />
             </div>
             <h3>{titre(item)}</h3>
             <p>{sousTitre(item)}</p>
-        </article>
+        </a>
     );
 }

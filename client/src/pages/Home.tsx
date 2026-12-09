@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError, backdropOf, isAdminSession, latest, libraries, logout, resume, type Item, type Session } from '../api';
 import { duree, pourcentageVu, sousTitre, titre } from '../format';
 import { Affiche, Vignette } from '../components/Cards';
-import logo from '../assets/logo.svg';
+import { lien } from '../route';
 
 interface Props {
     session: Session;
@@ -49,39 +49,21 @@ export default function Home({ session, onSessionEnded }: Props) {
         charger();
     }, [charger]);
 
-    async function deconnecter() {
-        // La session locale part même si le serveur ne répond pas.
-        await logout(session).catch(() => undefined);
-        onSessionEnded();
-    }
-
     return (
-        <div className="page">
-            <header className="entete">
-                <img src={logo} alt="KrikStream" className="entete-logo" />
-                <nav className="entete-compte" aria-label="Compte">
-                    <span className="entete-nom">{session.userName}</span>
-                    <button type="button" className="bouton-discret" onClick={deconnecter}>
-                        Se déconnecter
+        <main className="accueil">
+            {etat.phase === 'chargement' && <p className="statut">Chargement de ta bibliothèque…</p>}
+
+            {etat.phase === 'erreur' && (
+                <div className="statut">
+                    <p>Impossible de charger l'accueil. {etat.message}</p>
+                    <button type="button" className="bouton-principal" onClick={charger}>
+                        Réessayer
                     </button>
-                </nav>
-            </header>
+                </div>
+            )}
 
-            <main className="accueil">
-                {etat.phase === 'chargement' && <p className="statut">Chargement de ta bibliothèque…</p>}
-
-                {etat.phase === 'erreur' && (
-                    <div className="statut">
-                        <p>Impossible de charger l'accueil. {etat.message}</p>
-                        <button type="button" className="bouton-principal" onClick={charger}>
-                            Réessayer
-                        </button>
-                    </div>
-                )}
-
-                {etat.phase === 'pret' && <Contenu reprise={etat.reprise} rayons={etat.rayons} />}
-            </main>
-        </div>
+            {etat.phase === 'pret' && <Contenu reprise={etat.reprise} rayons={etat.rayons} />}
+        </main>
     );
 }
 
@@ -141,7 +123,9 @@ function Reprise({ item }: { item: Item }) {
 
     return (
         <section className="reprise" aria-labelledby="reprise-titre">
-            <div className="reprise-image">{fond && <img src={fond} alt="" />}</div>
+            <a className="reprise-image" href={lien.lecture(item.Id)} tabIndex={-1} aria-hidden="true">
+                {fond && <img src={fond} alt="" />}
+            </a>
             <div className="reprise-texte">
                 <p className="reprise-surtitre">Tu t'es arrêté à {duree(vu) || 'au début'}</p>
                 <h1 id="reprise-titre">{titre(item)}</h1>
@@ -151,6 +135,14 @@ function Reprise({ item }: { item: Item }) {
                     <span style={{ width: `${pct}%` }} />
                 </div>
                 {reste > 0 && <p className="reprise-reste">Encore {duree(reste)}</p>}
+                <div className="actions">
+                    <a className="bouton-principal" href={lien.lecture(item.Id)}>
+                        Reprendre la lecture
+                    </a>
+                    <a className="bouton-discret" href={lien.titre(item.Id)}>
+                        Voir la fiche
+                    </a>
+                </div>
             </div>
         </section>
     );

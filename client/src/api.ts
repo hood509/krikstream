@@ -14,6 +14,14 @@ export interface Item {
     Id: string;
     Name: string;
     Type: string;
+    OriginalTitle?: string;
+    OfficialRating?: string;
+    CommunityRating?: number;
+    Genres?: string[];
+    Taglines?: string[];
+    People?: { Name: string; Role?: string; Type: string }[];
+    ChildCount?: number;
+    IsFolder?: boolean;
     CollectionType?: string;
     Overview?: string;
     ProductionYear?: number;
@@ -30,6 +38,7 @@ export interface Item {
     UserData?: {
         PlayedPercentage?: number;
         PlaybackPositionTicks?: number;
+        Played?: boolean;
     };
 }
 
@@ -165,4 +174,150 @@ export function posterOf(item: Item, width: number): string | null {
         return imageUrl(item.SeriesId, 'Primary', item.SeriesPrimaryImageTag, width);
     }
     return null;
+}
+
+export function item(session: Session, id: string): Promise<Item> {
+    return call<Item>(`/Items/${id}?userId=${session.userId}`, {}, session.token);
+}
+
+export async function seasons(session: Session, seriesId: string): Promise<Item[]> {
+    const res = await call<{ Items: Item[] }>(`/Shows/${seriesId}/Seasons?userId=${session.userId}`, {}, session.token);
+    return res.Items;
+}
+
+export async function episodes(session: Session, seriesId: string, seasonId: string): Promise<Item[]> {
+    const q = new URLSearchParams({ userId: session.userId, seasonId, fields: 'Overview' });
+    const res = await call<{ Items: Item[] }>(`/Shows/${seriesId}/Episodes?${q}`, {}, session.token);
+    return res.Items;
+}
+
+// Épisode à regarder ensuite : celui en cours, sinon le premier non vu.
+export async function nextUp(session: Session, seriesId: string): Promise<Item | null> {
+    const q = new URLSearchParams({ userId: session.userId, seriesId, limit: '1', enableResumable: 'true' });
+    const res = await call<{ Items: Item[] }>(`/Shows/NextUp?${q}`, {}, session.token);
+    return res.Items[0] ?? null;
+}
+
+export interface MediaSource {
+    Id: string;
+    Container?: string;
+    SupportsDirectPlay: boolean;
+    SupportsDirectStream: boolean;
+    TranscodingUrl?: string;
+    TranscodingSubProtocol?: string;
+    RunTimeTicks?: number;
+    DefaultAudioStreamIndex?: number;
+    MediaStreams?: { Type: string; Codec?: string; Index: number; BitRate?: number }[];
+}
+
+export type PlayMethod = 'DirectPlay' | 'DirectStream' | 'Transcode';
+
+export interface Lecture {
+    url: string;
+    hls: boolean;
+    methode: PlayMethod;
+    // Pour un flux préparé par le serveur : la vidéo et le son sont-ils recopiés tels quels ?
+    videoRecopiee: boolean;
+    sonRecopie: boolean;
+    mediaSourceId: string;
+    playSessionId: string;
+}
+
+export async function preparerLecture(session: Session, itemId: string, profil: object, debitMax: number): Promise<Lecture> {
+    const res = await call<{ MediaSources: MediaSource[]; PlaySessionId: string; ErrorCode?: string }>(
+        `/Items/${itemId}/PlaybackInfo?userId=${session.userId}`,
+        {
+            method: 'POST',
+            body: JSON.stringify({
+                UserId: session.userId,
+                DeviceProfile: profil,
+                MaxStreamingBitrate: debitMax,
+                // Sous-titres désactivés tant que le lecteur ne propose pas de les choisir :
+                // une piste image cochée par défaut forcerait un transcodage.
+                SubtitleStreamIndex: -1,
+                EnableDirectPlay: true,
+                EnableDirectStream: true,
+                EnableTranscoding: true,
+                AutoOpenLiveStream: true
+            })
+        },
+        session.token
+    );
+    if (res.ErrorCode) throw new ApiError(0, `Lecture refusée par le serveur (${res.ErrorCode}).`);
+    const source = res.MediaSources[0];
+    if (!source) throw new ApiError(0, "Le serveur ne propose aucune source lisible pour ce titre.");
+
+    if (source.SupportsDirectPlay) {
+        const q = new URLSearchParams({
+            static: 'true',
+            mediaSourceId: source.Id,
+            playSessionId: res.PlaySessionId,
+            // Une balise <video> ne peut pas envoyer d'en-tête : le jeton passe dans l'adresse.
+            api_key: session.token
+        });
+        return {
+            url: `${BASE}/Videos/${itemId}/stream.${source.Container ?? 'mp4'}?${q}`,
+            hls: false,
+            methode: 'DirectPlay',
+            videoRecopiee: true,
+            sonRecopie: true,
+            mediaSourceId: source.Id,
+            playSessionId: res.PlaySessionId
+        };
+    }
+    if (!source.TranscodingUrl) throw new ApiError(0, 'Ce fichier ne peut être ni lu directement ni transcodé.');
+    // Le serveur recopie un flux quand son codec figure dans les codecs de sortie acceptés
+    // et qu'aucune limite (débit, résolution, niveau…) ne l'oblige à le recalculer.
+    const params = new URLSearchParams(source.TranscodingUrl.split('?')[1] ?? '');
+    const raisons = (params.get('TranscodeReasons') ?? '').split(',').filter(Boolean);
+    const flux = source.MediaStreams ?? [];
+    const video = flux.find(f => f.Type === 'Video');
+    const codecVideo = video?.Codec;
+    const codecSon = (flux.find(f => f.Type === 'Audio' && f.Index === source.DefaultAudioStreamIndex) ?? flux.find(f => f.Type === 'Audio'))?.Codec;
+    const recopiable = (codec: string | undefined, sortie: string | null, prefixe: string) =>
+        Boolean(codec && sortie?.split(',').includes(codec)) &&
+        !raisons.some(r => (r.startsWith(prefixe) && !r.endsWith('CodecNotSupported')) || r.includes('Bitrate'));
+    return {
+        url: BASE + source.TranscodingUrl,
+        hls: source.TranscodingSubProtocol === 'hls',
+        methode: source.SupportsDirectStream ? 'DirectStream' : 'Transcode',
+        // Sans débit vidéo connu, le serveur ne peut pas vérifier la limite et recalcule la vidéo.
+        videoRecopiee:
+            recopiable(codecVideo, params.get('VideoCodec'), 'Video') &&
+            !raisons.some(r => r.startsWith('Subtitle')) &&
+            (!params.has('VideoBitrate') || Boolean(video?.BitRate)),
+        sonRecopie: recopiable(codecSon, params.get('AudioCodec'), 'Audio'),
+        mediaSourceId: source.Id,
+        playSessionId: res.PlaySessionId
+    };
+}
+
+type Etape = 'Playing' | 'Playing/Progress' | 'Playing/Stopped';
+
+export function signalerLecture(
+    session: Session,
+    etape: Etape,
+    itemId: string,
+    lecture: Lecture,
+    positionTicks: number,
+    enPause = false
+): Promise<void> {
+    return call<void>(
+        `/Sessions/${etape}`,
+        {
+            method: 'POST',
+            // keepalive : le signal d'arrêt part même si l'onglet se ferme.
+            keepalive: etape === 'Playing/Stopped',
+            body: JSON.stringify({
+                ItemId: itemId,
+                MediaSourceId: lecture.mediaSourceId,
+                PlaySessionId: lecture.playSessionId,
+                PlayMethod: lecture.methode,
+                PositionTicks: Math.round(positionTicks),
+                IsPaused: enPause,
+                CanSeek: true
+            })
+        },
+        session.token
+    );
 }
