@@ -62,6 +62,12 @@ NAS_IP=192.168.1.20 NAS_PATH=/volume1/video \
   docker compose -f docker-compose.yml -f docker-compose.nas.yml up -d
 ```
 
+Sur un Synology dont les dossiers partagés sont gérés par ACL, le NFS refuse souvent l'accès. Le montage SMB avec un compte dédié en lecture seule est alors plus simple : créer l'utilisateur dans DSM, puis renseigner `NAS_IP`, `NAS_SMB_PATH`, `NAS_USER` et `NAS_PASSWORD` dans `.env` et lancer :
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.smb.yml up -d
+```
+
 Les réglages et le cache du serveur sont gardés dans `docker-data/config` et `docker-data/cache`. `KRIKSTREAM_PORT` change le port de l'interface.
 
 ## Récupérer les mises à jour de Jellyfin

@@ -1,0 +1,21 @@
+# Médias sur un NAS partagés en SMB, avec un compte dédié en lecture seule, montés dans /nas.
+# Variables à mettre dans .env (jamais envoyé sur GitHub) :
+#   NAS_IP=10.12.40.210
+#   NAS_SMB_PATH=DataFull/synology
+#   NAS_USER=krikstream
+#   NAS_PASSWORD=...        (sans virgule : elle sépare les options de montage)
+# Puis : docker compose -f docker-compose.yml -f docker-compose.smb.yml up -d
+
+services:
+  serveur:
+    volumes:
+      - nas:/nas:ro
+
+volumes:
+  nas:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${NAS_IP:?indiquer l'adresse IP du NAS dans NAS_IP}/${NAS_SMB_PATH:?indiquer le partage dans NAS_SMB_PATH, par exemple DataFull/synology}"
+      # uid/gid 1654 : le compte « app » qui fait tourner le serveur dans son conteneur.
+      o: "addr=${NAS_IP},username=${NAS_USER:?indiquer le compte du NAS dans NAS_USER},password=${NAS_PASSWORD:?indiquer le mot de passe dans NAS_PASSWORD},vers=3.0,ro,uid=1654,gid=1654,file_mode=0444,dir_mode=0555"
