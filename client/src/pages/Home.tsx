@@ -14,6 +14,9 @@ interface Rayon {
     items: Item[];
 }
 
+// L'administration reste dans l'ancienne interface du serveur, à une adresse à part.
+const ADMIN = import.meta.env.VITE_ADMIN_URL ?? '/web/';
+
 // Bibliothèques qui ont des « derniers ajouts » à montrer sur l'accueil.
 const AVEC_AJOUTS = new Set(['movies', 'tvshows', 'music', 'homevideos', 'musicvideos']);
 
@@ -55,7 +58,7 @@ export default function Home({ session, onSessionEnded }: Props) {
             <header className="entete">
                 <img src={logo} alt="KrikStream" className="entete-logo" />
                 <nav className="entete-compte" aria-label="Compte">
-                    {session.isAdmin && <a href="/web/#/dashboard">Administration</a>}
+                    {session.isAdmin && <a href={`${ADMIN}#/dashboard`}>Administration</a>}
                     <span className="entete-nom">{session.userName}</span>
                     <button type="button" className="bouton-discret" onClick={deconnecter}>
                         Se déconnecter
@@ -95,7 +98,7 @@ function Contenu({ session, reprise, rayons }: { session: Session; reprise: Item
                         : " L'administrateur du serveur doit d'abord ajouter des médias."}
                 </p>
                 {session.isAdmin && (
-                    <a className="bouton-principal" href="/web/#/dashboard/libraries">
+                    <a className="bouton-principal" href={`${ADMIN}#/dashboard/libraries`}>
                         Ajouter une bibliothèque
                     </a>
                 )}

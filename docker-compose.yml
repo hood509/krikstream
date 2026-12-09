@@ -1,0 +1,42 @@
+# Serveur de test KrikStream.
+#   docker compose up -d --build
+# Interface : http://localhost:8080   Administration : http://localhost:8096/web/
+
+services:
+  serveur:
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+    image: krikstream-serveur:test
+    restart: unless-stopped
+    volumes:
+      - ./docker-data/config:/config
+      - ./docker-data/cache:/cache
+      - ${KRIKSTREAM_MEDIA:-./docker-data/media}:/media:ro
+    ports:
+      # Administration accessible seulement depuis la machine qui fait tourner Docker.
+      - "127.0.0.1:8096:8096"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  client:
+    build:
+      context: .
+      dockerfile: docker/client.Dockerfile
+      args:
+        VITE_ADMIN_URL: http://localhost:8096/web/
+    image: krikstream-client:test
+    restart: unless-stopped
+    depends_on:
+      - serveur
+    ports:
+      - "${KRIKSTREAM_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

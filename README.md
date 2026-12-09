@@ -40,6 +40,23 @@ npm ci
 npm run build:production
 ```
 
+## Serveur de test avec Docker
+
+```sh
+docker compose up -d --build
+```
+
+- Interface KrikStream : http://localhost:8080
+- Administration (création des comptes, bibliothèques) : http://localhost:8096/web/, ouverte seulement depuis la machine qui fait tourner Docker.
+
+Au premier lancement, passer par l'administration pour créer le compte administrateur, puis ajouter une bibliothèque qui pointe vers `/media`. Par défaut, `/media` correspond au dossier `docker-data/media` ; pour utiliser un autre dossier :
+
+```sh
+KRIKSTREAM_MEDIA=/chemin/vers/mes/films docker compose up -d
+```
+
+Les réglages et le cache du serveur sont gardés dans `docker-data/config` et `docker-data/cache`. `KRIKSTREAM_PORT` change le port de l'interface.
+
 ## Récupérer les mises à jour de Jellyfin
 
 ```sh
