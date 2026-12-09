@@ -55,6 +55,13 @@ Au premier lancement, passer par l'administration pour créer le compte administ
 KRIKSTREAM_MEDIA=/chemin/vers/mes/films docker compose up -d
 ```
 
+Pour des médias sur un NAS partagé en NFS (Synology par exemple), ajouter `docker-compose.nas.yml`. Le partage est monté en lecture seule dans `/media/nas` :
+
+```sh
+NAS_IP=192.168.1.20 NAS_PATH=/volume1/video \
+  docker compose -f docker-compose.yml -f docker-compose.nas.yml up -d
+```
+
 Les réglages et le cache du serveur sont gardés dans `docker-data/config` et `docker-data/cache`. `KRIKSTREAM_PORT` change le port de l'interface.
 
 ## Récupérer les mises à jour de Jellyfin
