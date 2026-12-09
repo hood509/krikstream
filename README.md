@@ -6,8 +6,9 @@ Le projet part de Jellyfin 12.4 (serveur et interface web). Il en garde l'API, s
 
 ## Contenu du dépôt
 
+- `client/` : l'interface KrikStream que voient les utilisateurs (React, TypeScript, Vite). Elle est écrite pour KrikStream et parle au serveur par son API.
 - `server/` : le serveur, en C# (.NET 10), repris de [jellyfin/jellyfin](https://github.com/jellyfin/jellyfin).
-- `web/` : l'interface web, en TypeScript et React, reprise de [jellyfin/jellyfin-web](https://github.com/jellyfin/jellyfin-web).
+- `web/` : l'ancienne interface, reprise de [jellyfin/jellyfin-web](https://github.com/jellyfin/jellyfin-web). Elle ne sert plus qu'à l'administration du serveur.
 
 L'historique complet des deux projets d'origine est conservé.
 
@@ -20,7 +21,18 @@ cd server
 dotnet build Jellyfin.Server/Jellyfin.Server.csproj -c Release
 ```
 
-Interface web (Node 24 et npm 11) :
+Interface KrikStream (Node 24) :
+
+```sh
+cd client
+npm ci
+npm run dev        # http://localhost:5173, appels /api relayés vers http://localhost:8096
+npm run build      # fichiers statiques dans client/dist
+```
+
+`KRIKSTREAM_SERVER` change l'adresse du serveur utilisée en développement. En production, le reverse proxy sert `client/dist` et relaie `/api/` vers le serveur.
+
+Interface d'administration (Node 24 et npm 11) :
 
 ```sh
 cd web

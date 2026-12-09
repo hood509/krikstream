@@ -1,0 +1,431 @@
+:root {
+    --fond: #15120f;
+    --surface: #1f1a16;
+    --surface-haute: #2a231d;
+    --trait: #33291f;
+    --texte: #efe8dc;
+    --texte-doux: #c8bcaa;
+    --texte-discret: #a89b8a;
+    --ambre: #e3a548;
+    --ambre-sombre: #1a1410;
+    --erreur: #f08a7a;
+
+    --police-texte: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    --police-titre: 'Big Shoulders Display', 'Atkinson Hyperlegible', sans-serif;
+
+    --pas-1: 8px;
+    --pas-2: 16px;
+    --pas-3: 32px;
+    --pas-4: 56px;
+
+    --rayon-petit: 4px;
+    --rayon-bloc: 8px;
+
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--texte);
+    font: 16px/1.5 var(--police-texte);
+}
+
+a {
+    color: var(--texte);
+}
+
+a:hover {
+    color: var(--ambre);
+}
+
+:focus-visible {
+    outline: 2px solid var(--ambre);
+    outline-offset: 2px;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+.bouton-principal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: var(--rayon-petit);
+    background: var(--ambre);
+    color: var(--ambre-sombre);
+    font: 700 16px var(--police-texte);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bouton-principal:hover {
+    color: var(--ambre-sombre);
+    background: #ebb96b;
+}
+
+.bouton-principal:disabled {
+    background: #6b5634;
+    color: #2a231d;
+    cursor: not-allowed;
+}
+
+.bouton-discret {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #4a3e34;
+    border-radius: var(--rayon-petit);
+    background: transparent;
+    color: var(--texte);
+    font: 400 15px var(--police-texte);
+    cursor: pointer;
+}
+
+.bouton-discret:hover {
+    border-color: var(--ambre);
+}
+
+/* Connexion */
+
+.login {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 440px);
+    align-items: center;
+    gap: var(--pas-4);
+    padding: var(--pas-4) clamp(24px, 6vw, 96px);
+}
+
+.login-marque {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pas-3);
+}
+
+.login-logo {
+    width: min(560px, 100%);
+}
+
+.login-marque p {
+    max-width: 40ch;
+    color: var(--texte-doux);
+    font-size: 18px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pas-1);
+    padding: var(--pas-3);
+    background: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-bloc);
+}
+
+.login-form h1 {
+    margin-bottom: var(--pas-2);
+    font: 800 40px/1 var(--police-titre);
+    text-transform: uppercase;
+}
+
+.login-form label {
+    font-size: 15px;
+    color: var(--texte-doux);
+}
+
+.login-form input:not([type='checkbox']) {
+    height: 48px;
+    margin-bottom: var(--pas-2);
+    padding: 0 14px;
+    background: var(--fond);
+    border: 1px solid #4a3e34;
+    border-radius: var(--rayon-petit);
+    color: var(--texte);
+    font: inherit;
+}
+
+.login-form input:focus {
+    border-color: var(--ambre);
+}
+
+.login-form .case {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-bottom: var(--pas-2);
+    color: var(--texte);
+    cursor: pointer;
+}
+
+.case input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--ambre);
+}
+
+.erreur {
+    margin-bottom: var(--pas-2);
+    color: var(--erreur);
+}
+
+@media (max-width: 760px) {
+    .login {
+        grid-template-columns: 1fr;
+        gap: var(--pas-3);
+        padding: var(--pas-3) var(--pas-2);
+    }
+
+    .login-logo {
+        width: 280px;
+    }
+}
+
+/* Accueil */
+
+.entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pas-2);
+    padding: var(--pas-2) clamp(16px, 4vw, 48px);
+    border-bottom: 1px solid var(--trait);
+}
+
+.entete-logo {
+    height: 34px;
+    width: auto;
+}
+
+.entete-compte {
+    display: flex;
+    align-items: center;
+    gap: var(--pas-2);
+    font-size: 15px;
+}
+
+.entete-nom {
+    color: var(--texte-discret);
+}
+
+.accueil {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pas-4);
+    padding: var(--pas-3) clamp(16px, 4vw, 48px) 80px;
+}
+
+.statut,
+.vide {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--pas-2);
+    max-width: 60ch;
+    color: var(--texte-doux);
+}
+
+.vide h1 {
+    color: var(--texte);
+    font: 800 48px/1 var(--police-titre);
+    text-transform: uppercase;
+}
+
+.titre-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.reprise {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+    gap: var(--pas-3);
+    align-items: end;
+    padding: var(--pas-3);
+    background: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-bloc);
+}
+
+.reprise-image {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--rayon-petit);
+    background: #23302f;
+}
+
+.reprise-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.reprise-texte {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reprise-surtitre {
+    color: var(--ambre);
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.reprise h1 {
+    font: 800 clamp(40px, 5vw, 64px)/0.95 var(--police-titre);
+    text-transform: uppercase;
+}
+
+.reprise-infos,
+.reprise-reste {
+    color: var(--texte-discret);
+    font-size: 15px;
+}
+
+.reprise-resume {
+    color: var(--texte-doux);
+    max-width: 52ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 900px) {
+    .reprise {
+        grid-template-columns: 1fr;
+        padding: var(--pas-2);
+    }
+}
+
+.rayon {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.rayon h2 {
+    font-size: 22px;
+}
+
+.rayon-source {
+    margin-left: 6px;
+    color: var(--texte-discret);
+    font-weight: 400;
+}
+
+.grille-affiches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 20px;
+}
+
+.grille-vignettes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.affiche,
+.vignette {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.affiche-image,
+.vignette-image {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 6px;
+    border-radius: var(--rayon-petit);
+}
+
+.affiche-image {
+    aspect-ratio: 2 / 3;
+}
+
+.affiche-image.carree {
+    aspect-ratio: 1;
+}
+
+.vignette-image {
+    aspect-ratio: 16 / 9;
+}
+
+.affiche-image img,
+.vignette-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.affiche-titre {
+    position: absolute;
+    inset: auto 14px 14px;
+    font: 800 26px/0.95 var(--police-titre);
+    text-transform: uppercase;
+}
+
+.affiche h3,
+.vignette h3 {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.affiche p,
+.vignette p {
+    color: var(--texte-discret);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.progression {
+    display: block;
+    height: 4px;
+    background: rgb(26 20 16 / 0.7);
+}
+
+.affiche-image .progression,
+.vignette-image .progression {
+    position: absolute;
+    inset: auto 0 0;
+}
+
+.progression span {
+    display: block;
+    height: 100%;
+    background: var(--ambre);
+}
+
+.progression.grande {
+    max-width: 420px;
+    border-radius: 2px;
+    background: #3a3029;
+}
