@@ -55,7 +55,7 @@ Au premier lancement, passer par l'administration pour créer le compte administ
 KRIKSTREAM_MEDIA=/chemin/vers/mes/films docker compose up -d
 ```
 
-Pour des médias sur un NAS partagé en NFS (Synology par exemple), ajouter `docker-compose.nas.yml`. Le partage est monté en lecture seule dans `/media/nas` :
+Pour des médias sur un NAS partagé en NFS (Synology par exemple), ajouter `docker-compose.nas.yml`. Le partage est monté en lecture seule dans `/nas` :
 
 ```sh
 NAS_IP=192.168.1.20 NAS_PATH=/volume1/video \

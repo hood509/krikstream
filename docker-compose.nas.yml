@@ -1,4 +1,4 @@
-# Médias sur un NAS (Synology ou autre) partagés en NFS, montés en lecture seule dans /media/nas.
+# Médias sur un NAS (Synology ou autre) partagés en NFS, montés en lecture seule dans /nas.
 #   NAS_IP=192.168.1.20 NAS_PATH=/volume1/video \
 #     docker compose -f docker-compose.yml -f docker-compose.nas.yml up -d
 # Les deux variables peuvent aussi aller dans un fichier .env à côté de ce fichier.
@@ -6,7 +6,7 @@
 services:
   serveur:
     volumes:
-      - nas:/media/nas:ro
+      - nas:/nas:ro
 
 volumes:
   nas:
