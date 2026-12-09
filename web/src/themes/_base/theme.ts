@@ -8,14 +8,18 @@ export const DEFAULT_COLOR_SCHEME: ColorSystemOptions = {
     palette: {
         mode: 'dark',
         primary: {
-            main: '#00a4dc'
+            main: '#e3a548'
         },
         secondary: {
-            main: '#00a4dc'
+            main: '#e3a548'
         },
         background: {
-            default: '#101010',
-            paper: '#202020'
+            default: '#15120f',
+            paper: '#1f1a16'
+        },
+        text: {
+            primary: '#efe8dc',
+            secondary: 'rgba(239, 232, 220, 0.72)'
         },
         action: {
             selectedOpacity: 0.2
@@ -27,7 +31,7 @@ export const DEFAULT_COLOR_SCHEME: ColorSystemOptions = {
             main: '#c62828' // Red color
         },
         AppBar: {
-            defaultBg: '#202020'
+            defaultBg: '#1f1a16'
         }
     }
 };
@@ -35,15 +39,19 @@ export const DEFAULT_COLOR_SCHEME: ColorSystemOptions = {
 /** The default customizations to the default MUI theme. */
 export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
     typography: {
-        fontFamily: '"Noto Sans", sans-serif',
+        fontFamily: '"Atkinson Hyperlegible", "Noto Sans", sans-serif',
         button: {
             textTransform: 'none'
         },
         h1: {
-            fontSize: '1.8rem'
+            fontFamily: '"Big Shoulders Display", "Atkinson Hyperlegible", sans-serif',
+            fontWeight: 800,
+            fontSize: '2.2rem'
         },
         h2: {
-            fontSize: '1.5rem'
+            fontFamily: '"Big Shoulders Display", "Atkinson Hyperlegible", sans-serif',
+            fontWeight: 800,
+            fontSize: '1.8rem'
         },
         h3: {
             fontSize: '1.17rem'
